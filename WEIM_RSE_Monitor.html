@@ -639,15 +639,24 @@
       padding: 4px 0
     }
 
-    .fivemin {
-      max-height: 420px;
-      overflow: auto
+    /* Interval grids: each hour is headed once and split into its 5- or 15-minute columns */
+    details .scroll {
+      margin-top: 8px
     }
 
-    .fivemin thead th {
+    .ints thead tr:first-child th {
+      text-align: left;
+      color: var(--ink);
+      border-bottom: 0
+    }
+
+    .ints thead span {
       position: sticky;
-      top: 0;
-      background: var(--page)
+      left: 204px
+    }
+
+    .ints .hour {
+      border-left: 1px solid var(--ink2)
     }
 
     footer {
@@ -758,14 +767,14 @@
       <div id="charts"></div>
       <details>
         <summary>RTD 5-minute values</summary>
-        <div class="fivemin">
-          <table id="five"></table>
+        <div class="scroll">
+          <table class="grid ints" id="five"></table>
         </div>
       </details>
       <details>
         <summary>RTPD 15-minute values</summary>
-        <div class="fivemin">
-          <table id="fifteen"></table>
+        <div class="scroll">
+          <table class="grid ints" id="fifteen"></table>
         </div>
       </details>
     </section>
@@ -950,22 +959,23 @@
       const tr = table.createTHead().insertRow();
       tr.append(el("th", "l", label));
       COLS.forEach((c, i) => {
-        const th = el("th", (isNow(i) ? "now " : "") + (isBreak(i) ? "brk" : ""));
+        const th = el("th", hourMark(i));
         if (rolling()) th.append(el("small", "", !i || isBreak(i) ? shortDay(c.day) : ""));
         th.append(c.he); th.scope = "col"; tr.append(th);
       });
       table.append(el("tbody"));
     }
-    function addGroup(table, text) {
+    function addGroup(table, text, count = COLS.length) {
       const tr = el("tr", "group"), th = el("th", "", text);
       th.replaceChildren(el("span", "", text)); // the span stays in view when the table scrolls sideways
-      th.colSpan = COLS.length + 1; tr.append(th); table.tBodies[0].append(tr);
+      th.colSpan = count + 1; tr.append(th); table.tBodies[0].append(tr);
     }
-    function addRow(table, label, values, kind, cls) {
+    const hourMark = i => (isNow(i) ? "now " : "") + (isBreak(i) ? "brk" : "");
+    function addRow(table, label, values, kind, cls, mark = hourMark, format = whole) {
       const tr = el("tr", cls), th = el("th", "l", label);
       th.scope = "row"; tr.append(th);
       values.forEach((v, i) => {
-        const td = el("td", "", typeof v === "number" ? whole(v) : v || "");
+        const td = el("td", "", typeof v === "number" ? format(v) : v || "");
         if (kind === "status") td.className = "st " + (v ? v.toLowerCase() : "");
         else if (kind === "snap") td.className = "snap";
         else if (typeof v === "number") {
@@ -973,8 +983,7 @@
           if (kind !== "plain" && v < 0) td.className = "neg";
           else if (kind === "margin" && v < thin) td.className = "thin";
         }
-        if (isNow(i)) td.classList.add("now");
-        if (isBreak(i)) td.classList.add("brk");
+        td.className += " " + mark(i);
         tr.append(td);
       });
       table.tBodies[0].append(tr);
@@ -1059,13 +1068,39 @@
       each((tie, dir, m) => addRow(t, label(tie, dir, m), headroom(lim[key(tie, dir, m)], flow[key(tie, dir, m)]), "room"));
     }
 
-    function plainTable(table, heads, body, leftCols) {
-      table.replaceChildren();
-      const tr = table.createTHead().insertRow();
-      heads.forEach((h, i) => tr.append(el("th", i < leftCols ? "l" : "", h)));
-      const tb = el("tbody");
-      body.forEach(r => { const x = el("tr"); r.forEach((v, i) => x.append(el("td", v.neg ? "neg" : i < leftCols ? "l" : "", v.neg ? v.text : v))); tb.append(x); });
-      table.append(tb);
+    // The published values, laid out like Ties by hour but with a column for every interval.
+    const scrolled = {}; // per table: what it was showing, and where it was last scrolled to
+    function renderIntervals(m, series) {
+      const t = $(m.table), wrap = t.parentElement;
+      if (!wrap.parentElement.open) return; // built when opened
+      const per = m.per, has = COLS.map((_, h) => series.some(s => [s.imp, s.exp, s.impL, s.expL].some(a => a.slice(h * per, (h + 1) * per).some(v => v !== null))));
+      const first = has.indexOf(true), last = has.lastIndexOf(true), count = first < 0 ? 0 : (last - first + 1) * per, from = first * per;
+      const was = scrolled[m.name], follow = !was || was.pick !== pick || Math.abs(wrap.scrollLeft - was.left) < 3;
+      t.replaceChildren();
+      if (!count) { t.append(el("caption", "muted", "No values published" + (live() ? " yet." : "."))); return; }
+      const start = i => COLS[Math.floor((from + i) / per)].t + i % per * HOUR / per, now = Date.now();
+      const mark = i => (live() && start(i) <= now && now < start(i) + HOUR / per ? "now " : "") + (i % per ? "" : isBreak(first + i / per) ? "brk" : "hour");
+      const head = t.createTHead(), hours = head.insertRow(), times = head.insertRow();
+      hours.append(el("th", "l", "Hour ending")); times.append(el("th", "l", "Interval start (PT)"));
+      for (let h = first; h <= last; h++) {
+        const th = el("th", isBreak(h) ? "brk" : "hour"); th.colSpan = per; th.scope = "colgroup"; th.append(el("span", "", heName(COLS[h]))); hours.append(th);
+      }
+      for (let i = 0; i < count; i++) { const th = el("th", mark(i), clock(COLS, from + i, per)); th.scope = "col"; times.append(th); }
+      t.append(el("tbody"));
+      const part = a => a.slice(from, from + count);
+      const each = fn => TIES.forEach(([tie], k) => [["import", series[k].imp, series[k].impL], ["export", series[k].exp, series[k].expL]].forEach(([dir, flow, limit]) => fn(`${tie} ${dir}`, part(flow), part(limit))));
+      addGroup(t, "Transfer", count);
+      each((name, flow) => addRow(t, name, flow, "plain", "", mark, mw));
+      addGroup(t, "Limit", count);
+      each((name, flow, limit) => addRow(t, name, limit, "plain", "", mark, mw));
+      addGroup(t, "Headroom: limit minus transfer", count);
+      each((name, flow, limit) => addRow(t, name, headroom(limit, flow), "room", "", mark, mw));
+      // Live views open at the newest interval and stay with it until scrolled away; past days open at the start.
+      if (follow) {
+        const newest = Math.max(...series.flatMap(s => [s.imp, s.exp].map(a => a.findLastIndex(v => v !== null)))) - from, cell = times.cells[newest + 1];
+        wrap.scrollLeft = live() && cell ? cell.offsetLeft + cell.offsetWidth * 2 - wrap.clientWidth : 0;
+        scrolled[m.name] = { pick, left: wrap.scrollLeft };
+      }
     }
 
     function renderCharts() {
@@ -1086,12 +1121,7 @@
           if (view === "ties" && markets[m.name]) charts[k * 2 + mi] = { name, s, m };
         });
         if (view === "combined" && markets[m.name]) charts[mi] = { name: TIES.map(([t]) => t).join(" + "), m, s: combine(series) };
-        const out = [];
-        for (let i = 0; i < COLS.length * m.per; i++) {
-          const v = series.flatMap(s => [s.impL[i], s.expL[i], s.imp[i], s.exp[i]]);
-          if (v.some(x => x !== null)) out.push([(rolling() ? shortDay(COLS[Math.floor(i / m.per)].day) + " " : "") + clock(COLS, i, m.per), ...v.map(mw)]);
-        }
-        plainTable($(m.table), ["Time (PT)", ...TIES.flatMap(([t]) => [t + " import limit", "export limit", "import actual", "export actual"])], out, 1);
+        renderIntervals(m, series);
       });
       // RTD and RTPD charts of the same tie share one MW scale, so equal heights mean equal MW.
       const max = (name, keys) => Math.max(0, ...charts.filter(c => c && c.name === name).flatMap(c => keys.flatMap(k => c.s[k])).filter(v => v !== null));
@@ -1314,6 +1344,7 @@
       store.set("weim-markets", markets.RTD && markets.RTPD ? "" : markets.RTD ? "RTD" : "RTPD");
       render();
     });
+    MARKETS.forEach(m => $(m.table).closest("details").ontoggle = () => { if (source()) renderIntervals(m, tieSeries(rows(m.flow), rows(m.limit), COLS, m.per)); });
     let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
     refresh();
     setInterval(refresh, 10000); // checks often so new data shows within 10 seconds of each pull
