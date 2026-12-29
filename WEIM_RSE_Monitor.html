@@ -230,7 +230,7 @@
       max-width: 62ch
     }
 
-    #figcap {
+    .figcap {
       font-size: 14px;
       margin-bottom: 6px
     }
@@ -241,24 +241,42 @@
       gap: 8px 32px
     }
 
-    #figs dd {
+    .figs dd {
       font: 600 32px/1.1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
       white-space: nowrap
     }
 
-    #figs dd small {
+    .figs dd small {
       font-size: 15px;
       font-weight: 400
     }
 
-    #figs dt {
+    .figs dt {
       font-size: 14px
     }
 
-    #figs>div {
+    .figs>div {
       display: flex;
       flex-direction: column-reverse;
       justify-content: flex-end
+    }
+
+    #flows {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 72px;
+      padding-top: 18px;
+      border-top: 1px solid #ffffff4d
+    }
+
+    #flows:empty {
+      display: none
+    }
+
+    #flows .figs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 32px
     }
 
     .wide {
@@ -708,9 +726,10 @@
         <p id="sub"></p>
       </div>
       <div>
-        <p id="figcap"></p>
-        <dl id="figs"></dl>
+        <p id="figcap" class="figcap"></p>
+        <dl id="figs" class="figs"></dl>
       </div>
+      <div id="flows" class="wide"></div>
       <div class="wide scroll">
         <p class="cap">Tightest margin across the four tests, MW, by hour ending (Pacific)</p>
         <div id="strip" aria-hidden="true"></div>
@@ -872,6 +891,18 @@
       }
       return out;
     }
+    function tieSeries(flow, limit, cols, per) {
+      return TIES.map(([tie]) => ({
+        per,
+        imp: fiveMin(flow, cols, tie, "Import", per), exp: fiveMin(flow, cols, tie, "Export", per),
+        impL: fiveMin(limit, cols, tie, "Import", per), expL: fiveMin(limit, cols, tie, "Export", per)
+      }));
+    }
+    // Combined: sum of the ties per interval, left blank if either tie is missing so a total is never understated.
+    function combine(series) {
+      const sum = key => series[0][key].map((_, i) => series.some(s => s[key][i] === null) ? null : tidy(series.reduce((t, s) => t + s[key][i], 0)));
+      return { per: series[0].per, imp: sum("imp"), exp: sum("exp"), impL: sum("impL"), expL: sum("expL") };
+    }
     const two = n => String(n).padStart(2, "0");
     const clock = (cols, i, per = 12) => two(cols[Math.floor(i / per)].hour) + ":" + two(i % per * 60 / per);
     function latest(flow, limit, cols, per = 12) {
@@ -998,6 +1029,21 @@
       }));
     }
 
+    // Both ties together at each market's latest interval: import and export against their limits, and the net of the two.
+    function renderFlows() {
+      $("flows").replaceChildren(...MARKETS.flatMap(m => {
+        const s = combine(tieSeries(rows(m.flow), rows(m.limit), COLS, m.per)), i = s.imp.findLastIndex((v, k) => v !== null && s.exp[k] !== null);
+        if (i < 0) return [];
+        const box = el("div"), dl = el("dl", "figs"), net = tidy(s.imp[i] - s.exp[i]);
+        const limit = v => v === null ? "MW, no limit yet" : `of ${mw(v)} MW limit`;
+        [["Import", s.imp[i], limit(s.impL[i])], ["Export", s.exp[i], limit(s.expL[i])], ["Net", Math.abs(net), "MW" + (net > 0 ? " import" : net < 0 ? " export" : "")]].forEach(([name, v, unit]) => {
+          const d = el("div"), dd = el("dd", "", mw(v)); dd.append(el("small", "", " " + unit)); d.append(el("dt", "", name), dd); dl.append(d);
+        });
+        box.append(el("p", "figcap", `Both ties combined, ${m.name} ${live() ? "at" : "at the day's last interval,"} ${clock(COLS, i, m.per)} PT`), dl);
+        return [box];
+      }));
+    }
+
     function renderTies() {
       const t = $("ties"), each = fn => TIES.forEach(([tie]) => DIRS.forEach(dir => MARKETS.forEach(m => fn(tie, dir, m))));
       const flow = {}, lim = {}, key = (tie, dir, m) => tie + dir + m.name, label = (tie, dir, m) => `${tie} ${dir.toLowerCase()}, ${m.name}`;
@@ -1035,11 +1081,7 @@
       // How far across the hours the newest data reaches, 0 to 1: the value labels sit in the blank hours after it when they fit.
       const used = Math.max(0, ...shown.flatMap(m => [m.flow, m.limit].flatMap(k => rows(k).map(r => (COLS.findIndex(c => c.day === r[0] && c.he === r[1]) + r[4] / m.per) / COLS.length))));
       MARKETS.forEach((m, mi) => {
-        const series = TIES.map(([tie]) => ({
-          per: m.per,
-          imp: fiveMin(rows(m.flow), COLS, tie, "Import", m.per), exp: fiveMin(rows(m.flow), COLS, tie, "Export", m.per),
-          impL: fiveMin(rows(m.limit), COLS, tie, "Import", m.per), expL: fiveMin(rows(m.limit), COLS, tie, "Export", m.per)
-        }));
+        const series = tieSeries(rows(m.flow), rows(m.limit), COLS, m.per);
         TIES.forEach(([tie, name], k) => {
           const s = series[k];
           [["Import", s.imp, s.impL], ["Export", s.exp, s.expL]].forEach(([dir, f, l], di) => {
@@ -1048,9 +1090,7 @@
           });
           if (view === "ties" && markets[m.name]) charts[k * 2 + mi] = { name, s, m };
         });
-        // Combined: sum of the ties per interval, left blank if either tie is missing so a total is never understated.
-        const sum = key => series[0][key].map((_, i) => series.some(s => s[key][i] === null) ? null : tidy(series.reduce((t, s) => t + s[key][i], 0)));
-        if (view === "combined" && markets[m.name]) charts[mi] = { name: TIES.map(([t]) => t).join(" + "), m, s: { per: m.per, imp: sum("imp"), exp: sum("exp"), impL: sum("impL"), expL: sum("expL") } };
+        if (view === "combined" && markets[m.name]) charts[mi] = { name: TIES.map(([t]) => t).join(" + "), m, s: combine(series) };
         const out = [];
         for (let i = 0; i < COLS.length * m.per; i++) {
           const v = series.flatMap(s => [s.impL[i], s.expL[i], s.imp[i], s.exp[i]]);
@@ -1212,7 +1252,7 @@
         ? `Could not load ${dayLabel(iso, "numeric")}. Past days need the updater: close its window if one is open, run Start_Monitor.bat, then pick the date again.`
         : `Loading ${dayLabel(iso, "numeric")} from OASIS. This takes up to a minute or so the first time.`;
       renderStatus();
-      if (!waiting) { renderTests(); renderCharts(); renderTies(); }
+      if (!waiting) { renderTests(); renderFlows(); renderCharts(); renderTies(); }
     }
 
     // Past days: use the copy kept in the history folder, otherwise ask the updater to pull it.

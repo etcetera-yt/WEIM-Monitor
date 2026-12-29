@@ -4,7 +4,7 @@ A web page that tracks the Western Energy Imbalance Market (WEIM) Resource Suffi
 
 It shows the same results as the `WEIM_RSE_Monitor.xlsx` workbook without running Excel or Power Query:
 
-- **The answer first:** a band across the top turns green when the current and later hours pass and red when one fails, with the tightest margin for each hour. It goes grey if the updater stops, so an old answer is never shown as current.
+- **The answer first:** a band across the top turns green when the current and later hours pass and red when one fails, with the tightest margin for each hour. It also shows import, export and net transfers for both ties combined, against their limits, for RTD and RTPD. It goes grey if the updater stops, so an old answer is never shown as current.
 - **RSE tests:** flex ramp up and down and capacity up and down, by hour ending. Each test shows PASS or FAIL, the latest snapshot (T40, T55 or T75), and the margin in MW. Margins below a threshold you set are flagged as thin.
 - **Tie transfers against limits:** GLWND1 (Glacier Wind) and MATL.NWMT. RTD (5-minute) and RTPD (15-minute) are shown side by side, each tie on its own or both combined. Buttons above the charts show RTD, RTPD or both. Each chart shows the latest value beside each line.
 - **Ties by hour:** peak transfer, lowest limit and headroom for each tie, direction and market.
