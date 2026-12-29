@@ -7,8 +7,8 @@ It shows the same results as the `WEIM_RSE_Monitor.xlsx` workbook without runnin
 - **The answer first:** a band across the top turns green when the current and later hours pass and red when one fails, with the tightest margin for each hour. It also shows import, export and net transfers for both ties combined, against their limits, for RTD and RTPD. It goes grey if the updater stops, so an old answer is never shown as current.
 - **RSE tests:** flex ramp up and down and capacity up and down, by hour ending. Each test shows PASS or FAIL, the latest snapshot (T40, T55 or T75), and the margin in MW. Margins below a threshold you set are flagged as thin.
 - **Tie transfers against limits:** GLWND1 (Glacier Wind) and MATL.NWMT. RTD (5-minute) and RTPD (15-minute) are shown side by side, each tie on its own or both combined. Buttons above the charts show RTD, RTPD or both. Each chart shows the latest value beside each line.
-- **Every interval:** open the RTD or RTPD values under the charts for transfer, limit and headroom at each 5- or 15-minute interval, grouped by hour.
-- **Ties by hour:** peak transfer, lowest limit and headroom for each tie, direction and market.
+- **Every interval:** open the RTD or RTPD values under the charts for the transfer and limit at each 5- or 15-minute interval, grouped by hour.
+- **Ties by hour:** peak transfer and lowest limit for each tie, direction and market.
 
 You can show today, tomorrow, any past date, or a rolling view of the past 10 hours and the next 5. The page has light and dark modes.
 
@@ -45,7 +45,7 @@ CAISO OASIS does not allow browser requests from other sites, so the page cannot
 
 - A test's status comes from its latest snapshot: T40 (final) if published, otherwise T55, otherwise T75. The hour fails if any 15-minute sub-test in that snapshot fails.
 - Margin is the spare MW on the hour's tightest sub-test, the negative of the largest insufficiency.
-- Hourly tie values use the peak transfer and the lowest limit in the hour. Headroom is that limit minus that transfer.
+- Hourly tie values use the peak transfer and the lowest limit in the hour.
 - Hours are counted as hour ending in Pacific time. Clock-change days have 23 or 25 hours.
 - RTPD publishes ahead of real time, so its latest value is often later than now. The chart title says so when it is.
 

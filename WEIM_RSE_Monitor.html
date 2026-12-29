@@ -905,7 +905,6 @@
         return v.length ? pick(...v) : null;
       });
     }
-    const headroom = (limit, flow) => limit.map((l, i) => l === null || flow[i] === null ? null : tidy(l - flow[i]));
     function fiveMin(rows, cols, tie, dir, per = 12) { // one slot per interval: 12 an hour for RTD, 4 for RTPD
       const out = Array(cols.length * per).fill(null), at = new Map(cols.map((c, i) => [c.day + "|" + c.he, i * per]));
       for (const r of rows) {
@@ -1080,8 +1079,6 @@
       each((tie, dir, m) => addRow(t, label(tie, dir, m), flow[key(tie, dir, m)], "plain"));
       addGroup(t, "Limit: lowest interval limit in the hour");
       each((tie, dir, m) => addRow(t, label(tie, dir, m), lim[key(tie, dir, m)], "plain"));
-      addGroup(t, "Headroom: lowest limit minus peak transfer");
-      each((tie, dir, m) => addRow(t, label(tie, dir, m), headroom(lim[key(tie, dir, m)], flow[key(tie, dir, m)]), "room"));
     }
 
     // The published values, laid out like Ties by hour but with a column for every interval.
@@ -1111,8 +1108,6 @@
       each((name, flow) => addRow(t, name, flow, "plain", "", mark, mw));
       addGroup(t, "Limit", count);
       each((name, flow, limit) => addRow(t, name, limit, "plain", "", mark, mw));
-      addGroup(t, "Headroom: limit minus transfer", count);
-      each((name, flow, limit) => addRow(t, name, headroom(limit, flow), "room", "", mark, mw));
       if (follow) following.add(m.name);
     }
 
