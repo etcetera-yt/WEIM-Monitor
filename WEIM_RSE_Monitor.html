@@ -448,43 +448,6 @@
       text-align: left
     }
 
-    /* Latest tie readings, sized to read at a glance */
-    #latest {
-      font-size: 19px
-    }
-
-    #latest td,
-    #latest tbody th {
-      padding: 8px 14px 8px 7px;
-      font-weight: 400
-    }
-
-    #latest thead th {
-      font-size: 13.5px;
-      padding-right: 14px
-    }
-
-    #latest thead tr:first-child th {
-      font-size: 15px;
-      color: var(--ink);
-      border-bottom-color: transparent;
-      padding-bottom: 0
-    }
-
-    #latest .strong {
-      font-weight: 700
-    }
-
-    #latest .edge {
-      padding-left: 28px;
-      border-left: 1px solid var(--line)
-    }
-
-    #latest .time {
-      font-size: 15px;
-      color: var(--ink2)
-    }
-
     /* Hour grids */
     .grid th.l {
       position: sticky;
@@ -576,7 +539,7 @@
       flex-wrap: wrap;
       gap: 10px 24px;
       align-items: center;
-      margin-top: 28px
+      margin-top: 18px
     }
 
     .legend {
@@ -720,10 +683,6 @@
         justify-content: start
       }
 
-      #latest {
-        font-size: 16px
-      }
-
       .flow {
         grid-template-columns: minmax(0, 1fr);
         padding-inline: 14px
@@ -782,12 +741,9 @@
       <div class="head">
         <div>
           <h2>Tie transfers against limits</h2>
-          <p class="muted">MW, at each market's latest published interval. RTPD publishes ahead of real time, so its
-            interval is usually later than now.</p>
+          <p class="muted">MW. RTPD publishes ahead of real time, so its
+            latest interval is usually later than now.</p>
         </div>
-      </div>
-      <div class="scroll">
-        <table id="latest"></table>
       </div>
       <div class="tools">
         <div class="seg" id="view" role="group" aria-label="Charts to show"><button id="vties" type="button">Separate
@@ -1120,17 +1076,13 @@
       MARKETS.forEach(m => $("m" + m.name).setAttribute("aria-pressed", markets[m.name]));
       const twoUp = box.clientWidth >= 1100 && shown.length * (view === "ties" ? TIES.length : 1) > 1, W = Math.floor(twoUp ? (box.clientWidth - 40) / 2 : box.clientWidth);
       box.style.gridTemplateColumns = `repeat(${twoUp ? 2 : 1}, minmax(0, 1fr))`;
-      const body = [], charts = [];
+      const charts = [];
       // How far across the hours the newest data reaches, 0 to 1: the value labels sit in the blank hours after it when they fit.
       const used = Math.max(0, ...shown.flatMap(m => [m.flow, m.limit].flatMap(k => rows(k).map(r => (COLS.findIndex(c => c.day === r[0] && c.he === r[1]) + r[4] / m.per) / COLS.length))));
       MARKETS.forEach((m, mi) => {
         const series = tieSeries(rows(m.flow), rows(m.limit), COLS, m.per);
         TIES.forEach(([tie, name], k) => {
           const s = series[k];
-          [["Import", s.imp, s.impL], ["Export", s.exp, s.expL]].forEach(([dir, f, l], di) => {
-            const x = latest(f, l, COLS, m.per), row = body[k * 2 + di] ||= [["l", tie], ["l", dir]];
-            row.push(["edge time", x ? x.time : ""], ["strong", x ? mw(x.actual) : ""], ["", x ? mw(x.limit) : ""], [x && x.room < 0 ? "neg" : "", x ? mw(x.room) : ""]);
-          });
           if (view === "ties" && markets[m.name]) charts[k * 2 + mi] = { name, s, m };
         });
         if (view === "combined" && markets[m.name]) charts[mi] = { name: TIES.map(([t]) => t).join(" + "), m, s: combine(series) };
@@ -1144,21 +1096,6 @@
       // RTD and RTPD charts of the same tie share one MW scale, so equal heights mean equal MW.
       const max = (name, keys) => Math.max(0, ...charts.filter(c => c && c.name === name).flatMap(c => keys.flatMap(k => c.s[k])).filter(v => v !== null));
       box.append(...charts.filter(Boolean).map(c => drawChart(c.name, c.s, c.m, W, used, max(c.name, ["imp", "impL"]), max(c.name, ["exp", "expL"]))));
-      renderLatest(body);
-    }
-
-    // One row per tie and direction, with the two markets side by side.
-    function renderLatest(body) {
-      const t = $("latest"), tb = el("tbody"); t.replaceChildren();
-      const head = t.createTHead(), a = head.insertRow(), b = head.insertRow();
-      const th = (row, cls, text, span) => { const e = el("th", cls, text); if (span) { e.colSpan = span; e.scope = "colgroup"; } else e.scope = "col"; row.append(e); };
-      th(a, "l", "", 2); th(b, "l", "Tie"); th(b, "l", "Direction");
-      MARKETS.forEach(m => {
-        th(a, "l edge", `${m.name}, ${m.len}`, 4);
-        ["Interval (PT)", "Actual", "Limit", "Headroom"].forEach((h, i) => th(b, i ? "" : "edge", h));
-      });
-      body.forEach(r => { const tr = el("tr"); r.forEach(([cls, v]) => tr.append(el("td", cls, v))); tb.append(tr); });
-      t.append(tb);
     }
 
     function drawChart(name, s, m, W, used, up, down) { // up, down: highest import and export to fit
