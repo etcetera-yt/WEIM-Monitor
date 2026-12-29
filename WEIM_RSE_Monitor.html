@@ -1138,8 +1138,11 @@
     }
     const showIntervals = () => { MARKETS.forEach(renderIntervals); alignIntervals(); };
 
+    // Pointing at one chart shows the same time on all of them. Each entry takes hours from the left edge, or null to hide.
+    const hovers = [], hoverAll = h => hovers.forEach(show => show(h));
+
     function renderCharts() {
-      const box = $("charts"); box.replaceChildren();
+      const box = $("charts"); box.replaceChildren(); hovers.length = 0;
       ["ties", "combined"].forEach(v => $("v" + v).setAttribute("aria-pressed", v === view));
       // Two charts to a row when there is room, otherwise one under the other
       const shown = MARKETS.filter(m => markets[m.name]);
@@ -1233,10 +1236,9 @@
       if (at) title.append(el("span", "muted", `${live() ? "latest" : "last"} ${at.time} PT` + (live() && at.t > Date.now() ? ", ahead of now" : "")));
       const cross = put("line", { y1: T, y2: H - B, stroke: "var(--ink)", "stroke-width": 1, visibility: "hidden" });
       const tip = el("div", "tip"); tip.hidden = true;
-      const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
-      g.addEventListener("pointermove", e => {
-        const r = g.getBoundingClientRect(), i = Math.floor(((e.clientX - r.left) * W / r.width - L) / bw);
-        if (i < 0 || i >= n) return hide();
+      hovers.push(h => {
+        if (h === null) { tip.hidden = true; cross.setAttribute("visibility", "hidden"); return; }
+        const i = Math.floor(h * per);
         const cx = x(i + .5); cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
         tip.replaceChildren(el("div", "muted", `${clock(COLS, i, per)} PT, ${heName(COLS[Math.floor(i / per)])}`));
         [["Import limit", s.impL, "--import-limit"], ["Import", s.imp, "--import"], ["Export", s.exp, "--export"], ["Export limit", s.expL, "--export-limit"]].forEach(([n, a, c]) => {
@@ -1244,10 +1246,14 @@
           row.append(key, el("b", "", a[i] === null ? "no data" : mw(a[i]) + " MW"), " " + n); tip.append(row);
         });
         tip.hidden = false;
-        const px = cx * r.width / W;
-        tip.style.left = (px > r.width / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px"; tip.style.top = "44px";
+        const width = g.getBoundingClientRect().width, px = cx * width / W;
+        tip.style.left = (px > width / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px"; tip.style.top = "44px";
       });
-      g.addEventListener("pointerleave", hide);
+      g.addEventListener("pointermove", e => {
+        const r = g.getBoundingClientRect(), h = ((e.clientX - r.left) * W / r.width - L) / bw / per;
+        hoverAll(h >= 0 && h < COLS.length ? h : null);
+      });
+      g.addEventListener("pointerleave", () => hoverAll(null));
       wrap.append(g, tip);
       return wrap;
     }
