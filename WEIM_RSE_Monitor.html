@@ -18,139 +18,155 @@
   <style>
     :root {
       color-scheme: light;
-      --page: #f5f6f7;
-      --surface: #fff;
-      --ink: #191919;
-      --ink2: #5c5f63;
-      --line: #dfe1e4;
-      --now: #e8f0fa;
+      --page: #fff;
+      --raised: #f4f4f2;
+      --ink: #171717;
+      --ink2: #5b5d5f;
+      --line: #e0e0dd;
+      --rule: #171717;
+      --now: #ecebe6;
       --import: #257de0;
       --export: #f47230;
       --import-limit: #0f4a96;
       --export-limit: #a33f08;
-      --pass-bg: #d5ebdd;
-      --pass-ink: #1e6b3a;
-      --fail-bg: #c0392b;
-      --fail-ink: #fff;
+      --pass: #0a5c43;
+      --pass-cell: #dcefe5;
+      --pass-ink: #0a5c43;
+      --fail: #b3261e;
+      --none: #4b4e50;
       --thin-bg: #f6d47a;
-      --thin-ink: #5a4300
+      --thin-ink: #4d3900;
+      --gutter: clamp(16px, 2.6vw, 44px)
     }
 
     :root[data-theme=dark] {
       color-scheme: dark;
-      --page: #111213;
-      --surface: #191919;
-      --ink: #efefef;
-      --ink2: #a3a6aa;
-      --line: #34373a;
-      --now: #1e2a38;
+      --page: #171717;
+      --raised: #222322;
+      --ink: #f0f0ee;
+      --ink2: #a6a8a6;
+      --line: #343634;
+      --rule: #8b8e8b;
+      --now: #2b2d2b;
       --import: #338ced;
       --export: #e76624;
       --import-limit: #9dc8f7;
       --export-limit: #f7b48f;
-      --pass-bg: #173b25;
-      --pass-ink: #9bdcb2;
+      --pass: #0b4c39;
+      --pass-cell: #17382b;
+      --pass-ink: #a3dfc3;
+      --fail: #a3231b;
+      --none: #3a3d3e;
       --thin-bg: #6b5310;
       --thin-ink: #ffe9ad
     }
 
     * {
-      box-sizing: border-box
+      box-sizing: border-box;
+      min-width: 0
     }
 
     body {
       margin: 0;
       background: var(--page);
       color: var(--ink);
-      font: 14px/1.45 "Segoe UI", system-ui, sans-serif
+      font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums
     }
 
-    main {
-      max-width: 1500px;
-      margin: 0 auto;
-      padding: 20px 24px 48px
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 24px;
-      align-items: baseline;
-      justify-content: space-between
-    }
-
-    h1 {
-      font-size: 22px;
-      font-weight: 600;
+    h1,
+    h2,
+    h3,
+    p,
+    dl,
+    dd {
       margin: 0
     }
 
     h2 {
-      font-size: 16px;
-      font-weight: 600;
-      margin: 0
+      font: 600 24px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif
     }
 
     .muted {
       color: var(--ink2)
     }
 
-    p {
-      margin: 4px 0 0;
-      max-width: 95ch
-    }
-
-    .controls {
+    /* Top bar */
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px 24px;
+      gap: 10px 20px;
       align-items: center;
-      margin: 16px 0
+      padding: 10px var(--gutter);
+      background: var(--page);
+      border-bottom: 1px solid var(--line)
+    }
+
+    h1 {
+      font-size: 17px;
+      font-weight: 650
+    }
+
+    #fresh {
+      margin-left: auto;
+      font-size: 13.5px
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: var(--ink);
+      min-height: 36px
+    }
+
+    button {
+      cursor: pointer
     }
 
     .seg {
       display: inline-flex;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      overflow: hidden
+      flex-wrap: wrap;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 9px;
+      background: var(--raised)
     }
 
     .seg button {
-      font: inherit;
       border: 0;
-      background: var(--surface);
-      color: var(--ink);
-      padding: 6px 14px;
-      cursor: pointer
+      border-radius: 7px;
+      background: none;
+      padding: 4px 14px;
+      min-height: 32px
     }
 
-    #theme {
-      font: inherit;
-      margin-left: auto;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--ink);
-      padding: 6px 14px;
-      cursor: pointer
+    .seg button:hover {
+      background: var(--now)
     }
 
     .seg button[aria-pressed=true] {
       background: var(--ink);
-      color: var(--surface)
+      color: var(--page)
     }
 
-    input[type=number] {
-      width: 72px
-    }
-
+    #theme,
     input {
-      font: inherit;
-      padding: 5px 8px;
       border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--ink)
+      border-radius: 8px;
+      background: var(--page);
+      padding: 4px 12px
+    }
+
+    #theme:hover,
+    input:hover {
+      border-color: var(--ink2)
+    }
+
+    #thin {
+      width: 76px
     }
 
     :focus-visible {
@@ -161,56 +177,208 @@
     #alert {
       background: var(--thin-bg);
       color: var(--thin-ink);
-      padding: 10px 14px;
-      border-radius: 6px;
-      margin: 12px 0;
+      padding: 10px var(--gutter);
       white-space: pre-line
     }
 
-    #alert[hidden],
-    #note[hidden] {
-      display: none
-    }
-
     #note {
-      font-size: 18px;
-      font-weight: 600;
-      margin: 24px 0
+      padding: 48px var(--gutter);
+      font-size: 22px;
+      font-weight: 600
     }
 
+    #alert[hidden],
+    #note[hidden],
+    .tip[hidden],
     body.nodata section {
       display: none
     }
 
-    section {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 16px;
-      margin-top: 16px
+    /* Verdict: the whole band takes the colour of the answer, so it reads from across the room */
+    #band {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px 56px;
+      align-items: end;
+      padding: clamp(24px, 3vw, 44px) var(--gutter) 20px;
+      background: var(--none);
+      color: #fff
+    }
+
+    #band[data-state=pass] {
+      background: var(--pass)
+    }
+
+    #band[data-state=fail] {
+      background: var(--fail)
+    }
+
+    body.stale #band {
+      background: var(--none)
     }
 
     #headline {
-      font-size: 18px;
-      font-weight: 600;
-      margin: 0 0 2px
+      font-size: clamp(32px, 4.2vw, 58px);
+      line-height: 1.04;
+      letter-spacing: -.015em;
+      text-wrap: balance
+    }
+
+    #sub {
+      margin-top: 10px;
+      font-size: 17px;
+      max-width: 62ch
+    }
+
+    #figcap {
+      font-size: 14px;
+      margin-bottom: 6px
+    }
+
+    #figs {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 8px 32px
+    }
+
+    #figs dd {
+      font: 600 32px/1.1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      white-space: nowrap
+    }
+
+    #figs dd small {
+      font-size: 15px;
+      font-weight: 400
+    }
+
+    #figs dt {
+      font-size: 14px
+    }
+
+    #figs>div {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end
+    }
+
+    .wide {
+      grid-column: 1 / -1
+    }
+
+    #strip {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(36px, 1fr);
+      gap: 3px;
+      margin-top: 6px
+    }
+
+    .hr {
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.3;
+      border-radius: 6px;
+      padding: 4px 2px
+    }
+
+    .hr .up {
+      height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border-bottom: 1px solid #ffffff80
+    }
+
+    .hr .dn {
+      height: 16px
+    }
+
+    .hr i {
+      display: block;
+      background: #ffffff8c;
+      margin-inline: 12%
+    }
+
+    .hr .up i {
+      border-radius: 3px 3px 0 0
+    }
+
+    .hr .dn i {
+      border-radius: 0 0 3px 3px
+    }
+
+    .hr.thin i {
+      background: #ffd76b
+    }
+
+    .hr.fail i {
+      background: #fff
+    }
+
+    .hr.fail .he {
+      background: #fff;
+      color: #a3231b;
+      font-weight: 700;
+      border-radius: 4px
+    }
+
+    .hr.now {
+      background: #ffffff2e;
+      font-weight: 700
+    }
+
+    .hr small {
+      font-size: 12px;
+      font-weight: 400;
+      height: 16px;
+      white-space: nowrap
+    }
+
+    .cap {
+      font-size: 13.5px
+    }
+
+    /* Sections */
+    main>section:not(#band) {
+      padding: clamp(28px, 3vw, 44px) var(--gutter) 0
+    }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      align-items: end;
+      justify-content: space-between
+    }
+
+    .head p {
+      margin-top: 4px;
+      max-width: 110ch
     }
 
     .scroll {
-      overflow-x: auto;
-      margin-top: 12px
+      overflow-x: auto
+    }
+
+    section>.scroll {
+      margin-top: 16px
+    }
+
+    #band>.scroll {
+      margin-top: 0
     }
 
     table {
       border-collapse: collapse;
-      font-variant-numeric: tabular-nums;
-      font-size: 12.5px;
-      width: 100%
+      width: 100%;
+      font-size: 13.5px
     }
 
     th,
     td {
-      padding: 4px 5px;
+      padding: 5px 7px;
       text-align: right;
       white-space: nowrap;
       border-bottom: 1px solid var(--line)
@@ -221,7 +389,8 @@
     }
 
     thead th {
-      color: var(--ink2)
+      color: var(--ink2);
+      border-bottom-color: var(--rule)
     }
 
     th.l,
@@ -229,31 +398,74 @@
       text-align: left
     }
 
+    /* Latest tie readings, sized to read at a glance */
+    #latest {
+      font-size: 19px
+    }
+
+    #latest td,
+    #latest tbody th {
+      padding: 8px 14px 8px 7px;
+      font-weight: 400
+    }
+
+    #latest thead th {
+      font-size: 13.5px;
+      padding-right: 14px
+    }
+
+    #latest thead tr:first-child th {
+      font-size: 15px;
+      color: var(--ink);
+      border-bottom-color: transparent;
+      padding-bottom: 0
+    }
+
+    #latest .strong {
+      font-weight: 700
+    }
+
+    #latest .edge {
+      padding-left: 28px;
+      border-left: 1px solid var(--line)
+    }
+
+    #latest .time {
+      font-size: 15px;
+      color: var(--ink2)
+    }
+
+    /* Hour grids */
     .grid th.l {
       position: sticky;
       left: 0;
-      background: var(--surface);
-      min-width: 178px;
-      font-weight: 400;
-      z-index: 1
+      z-index: 1;
+      background: var(--page);
+      min-width: 186px;
+      font-weight: 400
+    }
+
+    .grid thead th+th {
+      min-width: 46px
     }
 
     .grid .group th {
       text-align: left;
-      font-weight: 600;
-      padding-top: 12px
+      font-size: 15px;
+      padding-top: 20px;
+      border-bottom-color: var(--rule)
     }
 
-    .grid thead th+th {
-      min-width: 44px
+    .grid .group span {
+      position: sticky;
+      left: 7px
     }
 
     .grid th small {
       display: block;
       font-weight: 400;
-      font-size: 11px;
-      height: 15px;
-      text-align: right
+      font-size: 12px;
+      height: 16px
     }
 
     .grid .brk {
@@ -265,7 +477,9 @@
     }
 
     .grid thead .now {
-      color: var(--ink)
+      background: var(--ink);
+      color: var(--page);
+      border-radius: 5px 5px 0 0
     }
 
     td.st,
@@ -278,15 +492,15 @@
     }
 
     .grid td.pass {
-      background: var(--pass-bg);
+      background: var(--pass-cell);
       color: var(--pass-ink)
     }
 
     .grid td.fail,
     td.neg,
     .grid td.neg {
-      background: var(--fail-bg);
-      color: var(--fail-ink);
+      background: var(--fail);
+      color: #fff;
       font-weight: 700
     }
 
@@ -298,109 +512,118 @@
 
     .grid .overall th.l,
     .overall td {
-      font-weight: 600
+      font-weight: 700
+    }
+
+    .grid tbody tr:not(.group):hover th,
+    .grid tbody tr:not(.group):hover td:not(.pass, .fail, .neg, .thin) {
+      background: var(--raised)
+    }
+
+    /* Charts */
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      align-items: center;
+      margin-top: 28px
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 4px 18px;
-      margin-top: 14px;
-      color: var(--ink2);
-      font-size: 12.5px
+      font-size: 13.5px
     }
 
     .legend i {
       display: inline-block;
       width: 14px;
-      height: 10px;
-      margin-right: 6px;
+      height: 11px;
+      margin-right: 7px;
       border-radius: 2px
     }
 
     .legend i.ln {
       height: 0;
-      border-top: 2px solid;
+      border-top: 3px solid;
       border-radius: 0;
       vertical-align: middle
     }
 
+    #charts {
+      display: grid;
+      column-gap: 40px
+    }
+
     .chart {
       position: relative;
-      margin-top: 18px
+      margin-top: 22px
     }
 
     .chart h3 {
+      font-size: 17px;
+      font-weight: 650
+    }
+
+    .chart h3 span {
       font-size: 14px;
-      font-weight: 600;
-      margin: 0
+      font-weight: 400;
+      margin-left: 8px
     }
 
     .chart svg {
       display: block;
-      width: 100%;
-      height: 300px;
+      margin-top: 4px;
       touch-action: pan-y
     }
 
     .chart text {
       fill: var(--ink2);
-      font-size: 11.5px
+      font-size: 12.5px
     }
 
     .chart text.cur {
-      font-size: 13px;
+      font-size: 13.5px;
       paint-order: stroke;
-      stroke: var(--surface);
+      stroke: var(--page);
       stroke-width: 5px;
       stroke-linejoin: round
     }
 
     .chart .curv {
       fill: var(--ink);
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700
-    }
-
-    .chart h3 span {
-      font-weight: 400;
-      margin-left: 8px
     }
 
     .tip {
       position: absolute;
       pointer-events: none;
-      background: var(--surface);
+      background: var(--page);
       border: 1px solid var(--line);
-      border-radius: 6px;
-      box-shadow: 0 2px 10px #0003;
-      padding: 8px 10px;
-      font-size: 12.5px;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px #0003;
+      padding: 8px 12px;
+      font-size: 13.5px;
       white-space: nowrap
-    }
-
-    .tip[hidden] {
-      display: none
-    }
-
-    .tip b {
-      font-variant-numeric: tabular-nums
     }
 
     .tip i {
       display: inline-block;
       width: 12px;
       border-top: 3px solid;
-      margin-right: 6px;
+      margin-right: 7px;
       vertical-align: middle
     }
 
     details {
-      margin-top: 16px
+      margin-top: 18px
     }
 
     summary {
-      cursor: pointer
+      cursor: pointer;
+      padding: 4px 0
     }
 
     .fivemin {
@@ -408,62 +631,113 @@
       overflow: auto
     }
 
-    #latest {
-      max-width: 860px
-    }
-
-    #charts {
-      display: grid;
-      column-gap: 24px
-    }
-
-    #view {
-      margin-top: 16px
+    .fivemin thead th {
+      position: sticky;
+      top: 0;
+      background: var(--page)
     }
 
     footer {
-      margin-top: 16px;
-      font-size: 12.5px
+      margin-top: 44px;
+      padding: 18px var(--gutter) 28px;
+      border-top: 1px solid var(--line);
+      font-size: 13.5px
+    }
+
+    footer p {
+      max-width: 110ch
+    }
+
+    @media (max-width: 1100px) {
+      #band {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    @media (max-width: 700px) {
+      .bar {
+        position: static
+      }
+
+      #fresh {
+        margin-left: 0;
+        flex-basis: 100%
+      }
+
+      #figs {
+        grid-template-columns: repeat(2, auto);
+        justify-content: start
+      }
+
+      #latest {
+        font-size: 16px
+      }
+
+      .grid th.l {
+        min-width: 150px;
+        white-space: normal
+      }
+    }
+
+    @media (pointer: coarse) {
+
+      button,
+      .seg button,
+      input {
+        min-height: 44px
+      }
     }
   </style>
 </head>
 
 <body>
+  <header class="bar">
+    <h1 id="title">WEIM RSE monitor</h1>
+    <div class="seg" role="group" aria-label="Hours to show"><button id="d0" type="button"></button><button id="d1"
+        type="button"></button><button id="droll" type="button">Past 10 h, next 5 h</button></div>
+    <label>Date <input id="date" type="date"></label>
+    <div id="fresh" class="muted" role="status"></div>
+    <button id="theme" type="button"></button>
+  </header>
+  <div id="alert" role="alert" hidden></div>
+  <p id="note" role="status" hidden></p>
   <main>
-    <header>
-      <h1 id="title">WEIM Resource Sufficiency Tests</h1>
-      <div id="fresh" class="muted" role="status"></div>
-    </header>
-    <div class="controls">
-      <div class="seg" role="group" aria-label="Day to show"><button id="d0" type="button"></button><button id="d1"
-          type="button"></button><button id="droll" type="button">Rolling: past 10 h, next 5 h</button></div>
-      <label>Date <input id="date" type="date"></label>
-      <label>Thin-margin flag <input id="thin" type="number" step="5" min="0"> MW</label>
-      <button id="theme" type="button"></button>
-    </div>
-    <div id="alert" role="alert" hidden></div>
-    <p id="note" role="status" hidden></p>
-    <section>
-      <p id="headline"></p>
-      <p class="muted">Margin is the spare MW on the tightest of the hour's four 15-minute sub-tests: positive is room,
-        negative is short. Columns are hour ending, Pacific.</p>
-      <div class="scroll">
-        <table class="grid" id="tests"></table>
+    <section id="band" data-state="none" aria-label="Test results summary">
+      <div>
+        <h2 id="headline"></h2>
+        <p id="sub"></p>
+      </div>
+      <div>
+        <p id="figcap"></p>
+        <dl id="figs"></dl>
+      </div>
+      <div class="wide scroll">
+        <p class="cap">Tightest margin across the four tests, MW, by hour ending (Pacific)</p>
+        <div id="strip" aria-hidden="true"></div>
       </div>
     </section>
+
     <section>
-      <h2>Tie transfer limits vs actual</h2>
-      <p class="muted">MW. RTD (5-minute) on the left, RTPD (15-minute) on the right. RTPD publishes ahead, so its latest
-        interval is usually later than now. Exports plot below zero.</p>
+      <div class="head">
+        <div>
+          <h2>Tie transfers against limits</h2>
+          <p class="muted">MW, at each market's latest published interval. RTPD publishes ahead of real time, so its
+            interval is usually later than now.</p>
+        </div>
+      </div>
       <div class="scroll">
         <table id="latest"></table>
       </div>
-      <div class="seg" id="view" role="group" aria-label="Charts to show"><button id="vties" type="button">Separate
-          ties</button><button id="vcombined" type="button">Combined</button></div>
-      <div class="legend"><span><i style="background:var(--import)"></i>Import, actual</span><span><i
-            style="background:var(--export)"></i>Export, actual</span><span><i class="ln"
-            style="color:var(--import-limit)"></i>Import limit</span><span><i class="ln"
-            style="color:var(--export-limit)"></i>Export limit</span></div>
+      <div class="tools">
+        <div class="seg" id="view" role="group" aria-label="Charts to show"><button id="vties" type="button">Separate
+            ties</button><button id="vcombined" type="button">Combined</button></div>
+        <div class="seg" role="group" aria-label="Markets to chart"><button id="mRTD" type="button">RTD</button><button
+            id="mRTPD" type="button">RTPD</button></div>
+        <div class="legend"><span><i style="background:var(--import)"></i>Import</span><span><i class="ln"
+              style="color:var(--import-limit)"></i>Import limit</span><span><i
+              style="background:var(--export)"></i>Export, below zero</span><span><i class="ln"
+              style="color:var(--export-limit)"></i>Export limit</span></div>
+      </div>
       <div id="charts"></div>
       <details>
         <summary>RTD 5-minute values</summary>
@@ -478,17 +752,38 @@
         </div>
       </details>
     </section>
+
     <section>
-      <h2>Ties by hour</h2>
-      <p class="muted">MW, with RTD and RTPD rows for each tie. An hour still in progress shows the values so far.</p>
+      <div class="head">
+        <div>
+          <h2>Tests by hour</h2>
+          <p class="muted">Margin is the spare MW on the tightest of the hour's four 15-minute sub-tests: positive is
+            room, negative is short. Columns are hour ending, Pacific.</p>
+        </div>
+        <label>Flag margins under <input id="thin" type="number" step="5" min="0"> MW</label>
+      </div>
+      <div class="scroll">
+        <table class="grid" id="tests"></table>
+      </div>
+    </section>
+
+    <section>
+      <div class="head">
+        <div>
+          <h2>Ties by hour</h2>
+          <p class="muted">MW, hour ending, Pacific. An hour still in progress shows the values so far.</p>
+        </div>
+      </div>
       <div class="scroll">
         <table class="grid" id="ties"></table>
       </div>
     </section>
-    <footer class="muted">Source: CAISO OASIS (Flexible Ramp Requirements Inputs and Outputs; WEIM RSE Capacity Tests;
-      EIM Transfer By Tie and EIM Transfer Limits By Tie, RTD and RTPD). T40 is the final, binding run; the status uses T40 if published,
-      otherwise T55, otherwise T75.</footer>
   </main>
+  <footer class="muted">
+    <p>Source: CAISO OASIS (Flexible Ramp Requirements Inputs and Outputs; WEIM RSE Capacity Tests; EIM Transfer By Tie
+      and EIM Transfer Limits By Tie, RTD and RTPD). T40 is the final, binding run; the status uses T40 if published,
+      otherwise T55, otherwise T75.</p>
+  </footer>
 
   <script id="core">
     // Workbook logic: each function mirrors the Summary, Tie_Chart and Chart_Data formulas.
@@ -522,7 +817,7 @@
       { name: "RTD", flow: "tie", limit: "limits", per: 12, len: "5-minute", table: "five" },
       { name: "RTPD", flow: "tie15", limit: "limits15", per: 4, len: "15-minute", table: "fifteen" }
     ];
-    const tidy = v => Math.round(v * 100) / 100;
+    const tidy = v => Math.round(v * 100) / 100 + 0; // + 0 turns -0 into 0
 
     function testBlock(rows, cols, dir) {
       const mine = rows.filter(r => r[3] === dir);
@@ -544,6 +839,23 @@
         const s = blocks.map(b => b.status[i]);
         return s.includes("FAIL") ? "FAIL" : s.some(Boolean) ? "PASS" : "";
       });
+    }
+    // The tightest latest-snapshot margin in each hour, across the four tests.
+    function tightest(blocks) {
+      return blocks[0].snap.map((_, i) => blocks.reduce((low, b, k) => {
+        const s = b.snap[i], v = s ? b[s][i] : null;
+        return v !== null && (!low || v < low.v) ? { v, s, k, i } : low;
+      }, null));
+    }
+    // The answer at the top of the page: [state, title, note]. nowI is the current hour's column, -1 if it is not shown.
+    // The state follows the current and later hours, so a failure that is already over does not keep the page red.
+    function verdict(all, names, nowI, over) {
+      if (!all.some(Boolean)) return ["none", over ? "No test results published" : "No test results yet", ""];
+      const from = Math.max(nowI, 0), list = (a, b) => names.filter((_, i) => i >= a && i < b && all[i] === "FAIL").join(", ");
+      const ahead = list(from, all.length), before = list(0, from), earlier = before ? `Failed earlier in ${before}. ` : "";
+      if (ahead) return ["fail", `${over ? "Failed" : "Failing"} in ${ahead}`, earlier];
+      if (nowI >= 0 && !all[nowI]) return ["none", "No result for the current hour", earlier];
+      return ["pass", over ? "All tests passed" : before ? "Passing now" : "All tests passing", earlier];
     }
     function tieHourly(rows, cols, tie, dir, pick) {
       return cols.map(c => {
@@ -582,6 +894,8 @@
     let pick = store.get("weim-roll", "") ? "roll" : 0; // 0 = today, 1 = tomorrow, "roll" = rolling hours, or a past date such as "2026-12-01"
     let thin = Number(store.get("weim-thin", 25));
     let view = store.get("weim-view", "ties") === "combined" ? "combined" : "ties";
+    const markets = { RTD: true, RTPD: true }; // which markets are charted; at least one always is
+    if (["RTD", "RTPD"].includes(store.get("weim-markets", ""))) markets[store.get("weim-markets") === "RTD" ? "RTPD" : "RTD"] = false;
     let COLS = [];         // hour columns on screen
     const past = {};       // past days loaded so far
     const failed = {};     // past days that could not be loaded
@@ -615,6 +929,7 @@
     }
     function addGroup(table, text) {
       const tr = el("tr", "group"), th = el("th", "", text);
+      th.replaceChildren(el("span", "", text)); // the span stays in view when the table scrolls sideways
       th.colSpan = COLS.length + 1; tr.append(th); table.tBodies[0].append(tr);
     }
     function addRow(table, label, values, kind, cls) {
@@ -647,12 +962,40 @@
         addRow(t, "Latest snapshot", b.snap, "snap");
         for (const s of ["T75", "T55", "T40"]) addRow(t, s + " margin (MW)", b[s], "margin");
       });
-      const fails = COLS.filter((_, i) => all[i] === "FAIL").map(heName), done = all.filter(Boolean).length;
-      let low = null;
-      blocks.forEach((b, k) => b.snap.forEach((s, i) => { if (s && b[s][i] !== null && (!low || b[s][i] < low.v)) low = { v: b[s][i], he: heName(COLS[i]), s, name: TESTS[k][0] }; }));
-      const tight = low ? ` Tightest margin: ${whole(low.v)} MW, ${low.name.toLowerCase()}, ${low.he} (${low.s}).` : "";
-      $("headline").textContent = !done ? `No test results published for ${rolling() ? "these hours" : "this day"}` + (live() ? " yet." : ".")
-        : (fails.length ? `Failing in ${fails.join(", ")}.` : `All tests passing across ${done} published hour${done > 1 ? "s" : ""}.`) + tight;
+      renderBand(blocks, all);
+    }
+
+    function renderBand(blocks, all) {
+      const nowI = COLS.findIndex((_, i) => isNow(i)), names = COLS.map(heName), low = tightest(blocks);
+      const [state, title, note] = verdict(all, names, nowI, !live());
+      const least = low.filter(Boolean).reduce((a, b) => !a || b.v < a.v ? b : a, null), done = all.filter(Boolean).length;
+      $("band").dataset.state = state;
+      $("headline").textContent = title;
+      $("sub").textContent = !done ? "" : note + (least ? `Tightest margin ${whole(least.v)} MW: ${TESTS[least.k][0].toLowerCase()}, ${names[least.i]} (${least.s}). ` : "") + `${done} hour${done > 1 ? "s" : ""} published.`;
+      document.title = (state === "fail" ? "FAIL: " : "") + "WEIM RSE Monitor";
+      // The four margins: the current hour's when it is published, otherwise the tightest of the hours shown.
+      const useNow = nowI >= 0 && all[nowI];
+      $("figcap").textContent = !done ? "" : useNow ? `Margins this hour, ${names[nowI]}` : "Tightest margin by test";
+      $("figs").replaceChildren(...(done ? TESTS : []).map(([name], k) => {
+        const b = blocks[k], v = b.snap.map((s, i) => s && (!useNow || i === nowI) ? b[s][i] : null).filter(x => x !== null);
+        const box = el("div"), dd = el("dd", "", v.length ? whole(Math.min(...v)) : "none");
+        if (v.length) dd.append(el("small", "", " MW"));
+        box.append(el("dt", "", name), dd); return box;
+      }));
+      const top = Math.max(1, ...low.map(x => x ? x.v : 0));
+      $("strip").replaceChildren(...COLS.map((c, i) => {
+        const x = low[i], v = x ? x.v : null, up = el("div", "up"), dn = el("div", "dn"), bar = el("i");
+        const cell = el("div", "hr" + (i === nowI ? " now" : "") + (all[i] === "FAIL" ? " fail" : v !== null && v < thin ? " thin" : ""));
+        if (v !== null) {
+          up.append(el("span", "", Math.abs(v) < 10 ? whole(v) : Math.round(v)));
+          bar.style.height = Math.max(2, v < 0 ? Math.min(16, -v / top * 58) : v / top * 58) + "px";
+          (v < 0 ? dn : up).append(bar);
+          cell.title = `${names[i]}: ${all[i]}, ${mw(v)} MW, ${TESTS[x.k][0].toLowerCase()} (${x.s})`;
+        }
+        cell.append(up, dn, el("span", "he", c.he));
+        if (rolling()) cell.append(el("small", "", !i || isBreak(i) ? shortDay(c.day) : ""));
+        return cell;
+      }));
     }
 
     function renderTies() {
@@ -683,10 +1026,14 @@
     function renderCharts() {
       const box = $("charts"); box.replaceChildren();
       ["ties", "combined"].forEach(v => $("v" + v).setAttribute("aria-pressed", v === view));
-      // RTD and RTPD side by side when there is room, otherwise one under the other
-      const twoUp = box.clientWidth >= 1150, W = twoUp ? (box.clientWidth - 24) / 2 : box.clientWidth;
-      box.style.gridTemplateColumns = twoUp ? "1fr 1fr" : "1fr";
+      // Two charts to a row when there is room, otherwise one under the other
+      const shown = MARKETS.filter(m => markets[m.name]);
+      MARKETS.forEach(m => $("m" + m.name).setAttribute("aria-pressed", markets[m.name]));
+      const twoUp = box.clientWidth >= 1100 && shown.length * (view === "ties" ? TIES.length : 1) > 1, W = Math.floor(twoUp ? (box.clientWidth - 40) / 2 : box.clientWidth);
+      box.style.gridTemplateColumns = `repeat(${twoUp ? 2 : 1}, minmax(0, 1fr))`;
       const body = [], charts = [];
+      // How far across the hours the newest data reaches, 0 to 1: the value labels sit in the blank hours after it when they fit.
+      const used = Math.max(0, ...shown.flatMap(m => [m.flow, m.limit].flatMap(k => rows(k).map(r => (COLS.findIndex(c => c.day === r[0] && c.he === r[1]) + r[4] / m.per) / COLS.length))));
       MARKETS.forEach((m, mi) => {
         const series = TIES.map(([tie]) => ({
           per: m.per,
@@ -696,14 +1043,14 @@
         TIES.forEach(([tie, name], k) => {
           const s = series[k];
           [["Import", s.imp, s.impL], ["Export", s.exp, s.expL]].forEach(([dir, f, l], di) => {
-            const x = latest(f, l, COLS, m.per), room = x && x.room !== null ? (x.room < 0 ? { neg: true, text: mw(x.room) } : mw(x.room)) : "";
-            body[k * 4 + di * 2 + mi] = [tie, dir, m.name, x ? x.time : "", x ? mw(x.limit) : "", x ? mw(x.actual) : "", room];
+            const x = latest(f, l, COLS, m.per), row = body[k * 2 + di] ||= [["l", tie], ["l", dir]];
+            row.push(["edge time", x ? x.time : ""], ["strong", x ? mw(x.actual) : ""], ["", x ? mw(x.limit) : ""], [x && x.room < 0 ? "neg" : "", x ? mw(x.room) : ""]);
           });
-          if (view === "ties") charts[k * 2 + mi] = drawChart(`${name} · ${m.name} ${m.len}`, s, m, W);
+          if (view === "ties" && markets[m.name]) charts[k * 2 + mi] = drawChart(name, s, m, W, used);
         });
         // Combined: sum of the ties per interval, left blank if either tie is missing so a total is never understated.
         const sum = key => series[0][key].map((_, i) => series.some(s => s[key][i] === null) ? null : tidy(series.reduce((t, s) => t + s[key][i], 0)));
-        if (view === "combined") charts[mi] = drawChart(`Combined: ${TIES.map(([t]) => t).join(" + ")} · ${m.name} ${m.len}`, { per: m.per, imp: sum("imp"), exp: sum("exp"), impL: sum("impL"), expL: sum("expL") }, m, W);
+        if (view === "combined" && markets[m.name]) charts[mi] = drawChart(TIES.map(([t]) => t).join(" + "), { per: m.per, imp: sum("imp"), exp: sum("exp"), impL: sum("impL"), expL: sum("expL") }, m, W, used);
         const out = [];
         for (let i = 0; i < COLS.length * m.per; i++) {
           const v = series.flatMap(s => [s.impL[i], s.expL[i], s.imp[i], s.exp[i]]);
@@ -711,23 +1058,38 @@
         }
         plainTable($(m.table), ["Time (PT)", ...TIES.flatMap(([t]) => [t + " import limit", "export limit", "import actual", "export actual"])], out, 1);
       });
-      box.append(...charts);
-      plainTable($("latest"), ["Tie", "Direction", "Market", "Latest interval (PT)", "Limit (MW)", "Actual (MW)", "Headroom (MW)"], body, 3);
+      box.append(...charts.filter(Boolean));
+      renderLatest(body);
     }
 
-    function drawChart(name, s, m, W) {
-      const wrap = el("div", "chart"); wrap.append(el("h3", "", name));
+    // One row per tie and direction, with the two markets side by side.
+    function renderLatest(body) {
+      const t = $("latest"), tb = el("tbody"); t.replaceChildren();
+      const head = t.createTHead(), a = head.insertRow(), b = head.insertRow();
+      const th = (row, cls, text, span) => { const e = el("th", cls, text); if (span) { e.colSpan = span; e.scope = "colgroup"; } else e.scope = "col"; row.append(e); };
+      th(a, "l", "", 2); th(b, "l", "Tie"); th(b, "l", "Direction");
+      MARKETS.forEach(m => {
+        th(a, "l edge", `${m.name}, ${m.len}`, 4);
+        ["Interval (PT)", "Actual", "Limit", "Headroom"].forEach((h, i) => th(b, i ? "" : "edge", h));
+      });
+      body.forEach(r => { const tr = el("tr"); r.forEach(([cls, v]) => tr.append(el("td", cls, v))); tb.append(tr); });
+      t.append(tb);
+    }
+
+    function drawChart(name, s, m, W, used) {
+      const wrap = el("div", "chart"), title = el("h3", "", name); title.append(el("span", "", `${m.name}, ${m.len}`)); wrap.append(title);
       if (![s.imp, s.exp, s.impL, s.expL].some(a => a.some(v => v !== null))) {
         wrap.append(el("p", "muted", `No tie data published for ${rolling() ? "these hours" : "this day"}` + (live() ? " yet." : "."))); return wrap;
       }
-      W = Math.max(520, W || 1200);
-      const H = 300, L = 46, R = 200, T = 12, B = 26;
+      W = Math.max(280, W);
+      const small = W < 560, H = 300, L = 42, T = 20, B = 26, room = small ? 138 : 204;
+      const R = used < 1 ? Math.max(22, (room - (W - L) * (1 - used)) / used) : room;
       const max = a => Math.max(0, ...a.filter(v => v !== null));
       const up = max([...s.imp, ...s.impL]), down = max([...s.exp, ...s.expL]);
       const step = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find(x => (up + down) / x <= 7) || 2000;
       const hi = Math.max(1, Math.ceil(up / step)) * step, lo = Math.max(1, Math.ceil(down / step)) * step;
       const per = s.per, n = COLS.length * per, bw = (W - L - R) / n, x = i => L + i * bw, y = v => T + (hi - v) / (hi + lo) * (H - T - B);
-      const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${name}: ${m.len} transfer against limits` });
+      const g = svg("svg", { width: W, height: H, role: "img", "aria-label": `${name}, ${m.name}: ${m.len} transfer against limits` });
       const put = (tag, at, text) => { const e = svg(tag, at); if (text != null) e.textContent = text; g.append(e); return e; };
       for (let v = -lo; v <= hi; v += step) {
         put("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v ? "var(--line)" : "var(--ink2)" });
@@ -760,24 +1122,30 @@
       // the zero line; the limits follow their own line, kept clear of those two.
       const nowI = latest(s.imp, s.impL, COLS, per), nowE = latest(s.exp, s.expL, COLS, per), y0 = y(0);
       const end = Math.max(...[s.imp, s.exp, s.impL, s.expL].map(a => a.findLastIndex(v => v !== null)));
-      const tag = (v, label, ty, color) => {
-        if (v == null) return;
+      const tags = [
+        nowI && [nowI.limit, "import limit", Math.min(y(nowI.limit ?? 0), y0 - 33), "--import-limit"],
+        nowI && [nowI.actual, "import", y0 - 11, "--import"],
+        nowE && [nowE.actual, "export", y0 + 11, "--export"],
+        nowE && [nowE.limit, "export limit", Math.max(y(-(nowE.limit ?? 0)), y0 + 33), "--export-limit"]
+      ].filter(t => t && t[0] !== null);
+      // Keep every label inside the plot and 22px from the next one.
+      for (let i = tags.length - 1, floor = H - B - 6; i >= 0; i--) { tags[i][2] = Math.min(tags[i][2], floor); floor = tags[i][2] - 22; }
+      for (let i = 0, ceil = T + 6; i < tags.length; i++) { tags[i][2] = Math.max(tags[i][2], ceil); ceil = tags[i][2] + 22; }
+      tags.forEach(([v, label, ty, color]) => {
         const tx = x(end + 1) + 8;
         put("line", { x1: tx, x2: tx + 12, y1: ty, y2: ty, stroke: `var(${color})`, "stroke-width": 4 });
         const t = put("text", { x: tx + 18, y: ty + 6, class: "cur" });
-        const num = svg("tspan", { class: "curv" }); num.textContent = mw(v) + " MW";
+        const num = svg("tspan", { class: "curv" }); num.textContent = mw(v) + (small ? "" : " MW");
         t.append(num, " " + label);
-      };
-      if (nowI) {
-        tag(nowI.limit, "import limit", Math.min(y(nowI.limit ?? 0), y0 - 32), "--import-limit");
-        tag(nowI.actual, "import", y0 - 11, "--import");
-      }
-      if (nowE) {
-        tag(nowE.actual, "export", y0 + 11, "--export");
-        tag(nowE.limit, "export limit", Math.max(y(-(nowE.limit ?? 0)), y0 + 32), "--export-limit");
+      });
+      // Where the clock is now: RTPD runs past it, RTD stops short of it.
+      const nx = L + (Date.now() - COLS[0].t) / HOUR * per * bw;
+      if (live() && nx > L && nx < W - R) {
+        put("line", { x1: nx, x2: nx, y1: T, y2: H - B, stroke: "var(--ink)" });
+        put("text", { x: nx, y: T - 6, "text-anchor": "middle" }, "now");
       }
       const at = nowI || nowE;
-      if (at) wrap.firstChild.append(el("span", "muted", ` ${live() ? "Latest" : "Last"} values at ${at.time} PT` + (live() && at.t > Date.now() ? " (ahead of now)" : "")));
+      if (at) title.append(el("span", "muted", `${live() ? "latest" : "last"} ${at.time} PT` + (live() && at.t > Date.now() ? ", ahead of now" : "")));
       const cross = put("line", { y1: T, y2: H - B, stroke: "var(--ink)", "stroke-width": 1, visibility: "hidden" });
       const tip = el("div", "tip"); tip.hidden = true;
       const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
@@ -801,25 +1169,28 @@
 
     function renderStatus() {
       const msgs = [], names = { flex: "Flex ramp", capacity: "Capacity", tie: "RTD tie transfer", limits: "RTD tie limits", tie15: "RTPD tie transfer", limits15: "RTPD tie limits" }, feeds = Object.keys(names);
-      const src = source();
+      const src = source(); let stale = false;
       if (!live()) {
         $("fresh").textContent = src ? "Past day, not refreshed" : "";
         if (src) feeds.forEach(k => { const f = src.feeds[k]; if (f?.error) msgs.push(`${names[k]}: ${f.error}.`); });
       } else if (!data) {
         $("fresh").textContent = "No data yet";
-        msgs.push("No data file found. Run Start_Monitor.bat in this folder and leave its window open. The first pull takes about 20 seconds.");
+        msgs.push("No data file found. Run Start_Monitor.bat in this folder and leave its window open. The first pull takes about 40 seconds.");
       } else {
         const pulled = feeds.filter(k => data.feeds[k]).map(k => data.feeds[k].pulled), now = Date.now();
         const oldest = pulled.length && pulled.every(Boolean) ? Math.min(...pulled) : null;
-        $("fresh").textContent = oldest ? `Data pulled ${new Date(oldest).toLocaleTimeString("en-CA")} (your clock), refreshes every 2.5 minutes` : "Waiting for all six reports";
+        const c = data.cycle, every = c ? `, every ${[Math.floor(c / 60) && Math.floor(c / 60) + " min", c % 60 && c % 60 + " s"].filter(Boolean).join(" ")}` : "";
+        $("fresh").textContent = oldest ? `Pulled ${now - oldest > 432e5 ? new Date(oldest).toLocaleDateString("en-CA", { month: "short", day: "numeric" }) + " " : ""}${new Date(oldest).toLocaleTimeString("en-CA")} your time${every}` : "Waiting for all six reports";
         if (!data.feeds.tie15) msgs.push("RTPD needs the new updater: close the updater window, then run Start_Monitor.bat again.");
-        if (now - data.written > 360000) msgs.push(`The updater has stopped: last update was ${Math.round((now - data.written) / 60000)} minutes ago. Run Start_Monitor.bat to resume.`);
+        stale = now - data.written > (2 * (c || 170) + 60) * 1000; // two refreshes missed
+        if (stale) msgs.push(`The updater has stopped: last update was ${Math.round((now - data.written) / 60000)} minutes ago. Run Start_Monitor.bat to resume.`);
         feeds.forEach(k => { const f = data.feeds[k]; if (f?.error) msgs.push(`${names[k]}: ${f.error}. ${f.pulled ? "Still showing data pulled " + new Date(f.pulled).toLocaleString("en-CA", { hourCycle: "h23" }) + "." : "No earlier data to show."}`); });
       }
       if (rolling() && COLS.length && COLS[0].day !== today() && !past[COLS[0].day]) {
         if (failed[COLS[0].day]) msgs.push("Yesterday's hours could not be loaded. Close the updater window if one is open, then run Start_Monitor.bat again.");
         else $("fresh").textContent += ". Loading yesterday's hours";
       }
+      document.body.classList.toggle("stale", stale); // an old answer is not shown in green or red
       const text = msgs.join("\n");
       if ($("alert").textContent !== text) $("alert").textContent = text;
       $("alert").hidden = !text;
@@ -829,7 +1200,7 @@
       const iso = shownDay();
       COLS = rolling() ? rollingCols(Date.now()) : dayCols(iso);
       if (rolling() && COLS[0].day !== today()) keepYesterday(COLS[0].day);
-      $("title").textContent = "WEIM Resource Sufficiency Tests" + (data ? " - " + data.baa : "");
+      $("title").textContent = "WEIM RSE monitor" + (data ? ", " + data.baa : "");
       [0, 1].forEach(o => { const b = $("d" + o); b.textContent = (o ? "Tomorrow, " : "Today, ") + dayLabel(today(o)); b.setAttribute("aria-pressed", o === pick); });
       $("droll").setAttribute("aria-pressed", rolling());
       $("date").max = today(1);
@@ -839,7 +1210,7 @@
       $("note").hidden = !waiting;
       if (waiting) $("note").textContent = failed[pick]
         ? `Could not load ${dayLabel(iso, "numeric")}. Past days need the updater: close its window if one is open, run Start_Monitor.bat, then pick the date again.`
-        : `Loading ${dayLabel(iso, "numeric")} from OASIS. This takes 20 to 60 seconds the first time.`;
+        : `Loading ${dayLabel(iso, "numeric")} from OASIS. This takes up to a minute or so the first time.`;
       renderStatus();
       if (!waiting) { renderTests(); renderCharts(); renderTies(); }
     }
@@ -848,6 +1219,7 @@
     window.weimDay = (day, d) => { if (d.feeds.tie15) past[day] = d; }; // days saved before RTPD was added are pulled again
     const loading = new Set();
     const hasError = d => Object.values(d.feeds).some(f => f.error);
+    const settled = (day, d) => !hasError(d) && d.written > midnight(addDays(day, 1)) + HOUR; // complete, and pulled after late results were in
     function loadPast(day, again) {
       if ((past[day] && !again) || loading.has(day)) return;
       loading.add(day); delete failed[day];
@@ -869,7 +1241,7 @@
     let lastTry = 0;
     function keepYesterday(day) {
       const d = past[day], wait = d ? 300000 : 50000;
-      if (d && !hasError(d) && d.written > midnight(addDays(day, 1)) + HOUR) return;
+      if (d && settled(day, d)) return;
       if (Date.now() - Math.max(lastTry, d ? d.written : 0) < wait) return;
       lastTry = Date.now();
       loadPast(day, true);
@@ -877,11 +1249,11 @@
     function choose(p) {
       pick = p === today() ? 0 : p === today(1) ? 1 : p;
       store.set("weim-roll", rolling() ? "1" : "");
-      if (!live()) loadPast(pick, past[pick] && hasError(past[pick]));
+      if (!live()) loadPast(pick, past[pick] && !settled(pick, past[pick]));
       render();
     }
 
-    // The updater rewrites weim_data.js every minute. A script tag is used because
+    // The updater rewrites weim_data.js at each refresh. A script tag is used because
     // browsers do not let a page opened from disk fetch() a neighbouring file.
     window.weimData = d => { data = d; };
     function refresh() {
@@ -915,9 +1287,16 @@
     };
     $("date").onblur = () => setTimeout(() => { if (document.activeElement !== $("date")) $("date").value = shownDay(); }, 800);
     ["ties", "combined"].forEach(v => $("v" + v).onclick = () => { view = v; store.set("weim-view", v); render(); });
+    MARKETS.forEach((m, i) => $("m" + m.name).onclick = () => {
+      const other = MARKETS[1 - i].name;
+      markets[m.name] = !markets[m.name];
+      if (!markets[m.name]) markets[other] = true; // turning off the only one shown switches to the other
+      store.set("weim-markets", markets.RTD && markets.RTPD ? "" : markets.RTD ? "RTD" : "RTPD");
+      render();
+    });
     let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
     refresh();
-    setInterval(refresh, 10000); // checks often so new data shows within 10 seconds of each one-minute pull
+    setInterval(refresh, 10000); // checks often so new data shows within 10 seconds of each pull
   </script>
 </body>
 

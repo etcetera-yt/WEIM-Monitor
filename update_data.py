@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 BAA = "GWA"          # balancing authority to pull
 DAYS = 2             # today and tomorrow (Pacific)
-CYCLE_SECONDS = 170   # start-to-start time between refreshes
+CYCLE_SECONDS = 170  # start-to-start time between refreshes
 SPACING_SECONDS = 6  # OASIS rejects calls made too close together
 PORT = 47613         # local port the page uses to ask for past days (same number in the HTML)
 
@@ -108,7 +108,8 @@ def load_previous():
 
 
 def payload(feeds):
-    return json.dumps({"baa": BAA, "written": int(time.time() * 1000), "feeds": feeds}, separators=(",", ":"))
+    return json.dumps({"baa": BAA, "written": int(time.time() * 1000), "cycle": CYCLE_SECONDS, "feeds": feeds},
+                      separators=(",", ":"))
 
 
 _history_lock = threading.Lock()
@@ -180,7 +181,7 @@ def save(feeds):
             return os.replace(tmp, OUT)
         except PermissionError:
             time.sleep(0.25)
-    print("  could not write weim_data.js; will try again next minute")
+    print("  could not write weim_data.js; will try again at the next refresh")
 
 
 def cycle(feeds):
@@ -208,7 +209,7 @@ def main():
     if "--once" in sys.argv:
         sys.exit(1 if cycle(feeds) else 0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    print("WEIM monitor updater: refreshing every minute. Leave this window open; close it to stop.", flush=True)
+    print(f"WEIM monitor updater: refreshing every {CYCLE_SECONDS} seconds. Leave this window open; close it to stop.", flush=True)
     while True:
         started = time.monotonic()
         try:
