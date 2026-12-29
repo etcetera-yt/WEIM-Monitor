@@ -1,0 +1,5 @@
+# Written by update_data.py while it runs
+weim_data.js
+weim_data.js.tmp
+history/
+__pycache__/
