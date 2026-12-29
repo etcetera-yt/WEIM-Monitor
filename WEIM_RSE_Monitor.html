@@ -227,7 +227,7 @@
     #sub {
       margin-top: 10px;
       font-size: 17px;
-      max-width: 62ch
+      max-width: 90ch
     }
 
     .figcap {
@@ -261,22 +261,59 @@
       justify-content: flex-end
     }
 
+    /* RTD is the solid panel, RTPD the tinted one, so they cannot be mistaken for each other */
     #flows {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px 72px;
-      padding-top: 18px;
-      border-top: 1px solid #ffffff4d
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px
     }
 
     #flows:empty {
       display: none
     }
 
-    #flows .figs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 32px
+    .flow {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 12px 24px;
+      align-items: center;
+      padding: 14px 20px 16px;
+      border-radius: 10px;
+      background: #ffffff24
+    }
+
+    .flow.RTD {
+      background: #fff;
+      color: #171717
+    }
+
+    .flow h3 {
+      font: 700 34px/1.05 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif
+    }
+
+    .flow p {
+      font-size: 14px;
+      line-height: 1.35;
+      margin-top: 4px
+    }
+
+    .flow dl {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px
+    }
+
+    .flow dt {
+      font-size: 14px
+    }
+
+    .flow dd {
+      font-size: 15px;
+      white-space: nowrap
+    }
+
+    .flow .num {
+      font: 600 30px/1.15 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif
     }
 
     .wide {
@@ -667,7 +704,8 @@
     }
 
     @media (max-width: 1100px) {
-      #band {
+      #band,
+      #flows {
         grid-template-columns: minmax(0, 1fr)
       }
     }
@@ -689,6 +727,15 @@
 
       #latest {
         font-size: 16px
+      }
+
+      .flow {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 14px
+      }
+
+      .flow .num {
+        font-size: 24px
       }
 
       .grid th.l {
@@ -1034,12 +1081,13 @@
       $("flows").replaceChildren(...MARKETS.flatMap(m => {
         const s = combine(tieSeries(rows(m.flow), rows(m.limit), COLS, m.per)), i = s.imp.findLastIndex((v, k) => v !== null && s.exp[k] !== null);
         if (i < 0) return [];
-        const box = el("div"), dl = el("dl", "figs"), net = tidy(s.imp[i] - s.exp[i]);
-        const limit = v => v === null ? "MW, no limit yet" : `of ${mw(v)} MW limit`;
-        [["Import", s.imp[i], limit(s.impL[i])], ["Export", s.exp[i], limit(s.expL[i])], ["Net", Math.abs(net), "MW" + (net > 0 ? " import" : net < 0 ? " export" : "")]].forEach(([name, v, unit]) => {
-          const d = el("div"), dd = el("dd", "", mw(v)); dd.append(el("small", "", " " + unit)); d.append(el("dt", "", name), dd); dl.append(d);
+        const box = el("div", "flow " + m.name), who = el("div"), dl = el("dl"), net = tidy(s.imp[i] - s.exp[i]);
+        const limit = v => v === null ? "no limit yet" : `limit ${mw(v)} MW`;
+        [["Import", s.imp[i], limit(s.impL[i])], ["Export", s.exp[i], limit(s.expL[i])], ["Net", Math.abs(net), net > 0 ? "MW import" : net < 0 ? "MW export" : "MW"]].forEach(([name, v, under]) => {
+          const d = el("div"); d.append(el("dt", "", name), el("dd", "num", mw(v)), el("dd", "", under)); dl.append(d);
         });
-        box.append(el("p", "figcap", `Both ties combined, ${m.name} ${live() ? "at" : "at the day's last interval,"} ${clock(COLS, i, m.per)} PT`), dl);
+        who.append(el("h3", "", m.name), el("p", "", `${m.len}, ${clock(COLS, i, m.per)} PT`), el("p", "", "Both ties combined"));
+        box.append(who, dl);
         return [box];
       }));
     }
