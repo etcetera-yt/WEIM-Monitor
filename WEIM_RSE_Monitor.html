@@ -261,7 +261,7 @@
       justify-content: flex-end
     }
 
-    /* RTD is the solid panel, RTPD the tinted one, so they cannot be mistaken for each other */
+    /* One panel per market */
     #flows {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -280,11 +280,6 @@
       padding: 14px 20px 16px;
       border-radius: 10px;
       background: #ffffff24
-    }
-
-    .flow.RTD {
-      background: #fff;
-      color: #171717
     }
 
     .flow h3 {
@@ -1081,7 +1076,7 @@
       $("flows").replaceChildren(...MARKETS.flatMap(m => {
         const s = combine(tieSeries(rows(m.flow), rows(m.limit), COLS, m.per)), i = s.imp.findLastIndex((v, k) => v !== null && s.exp[k] !== null);
         if (i < 0) return [];
-        const box = el("div", "flow " + m.name), who = el("div"), dl = el("dl"), net = tidy(s.imp[i] - s.exp[i]);
+        const box = el("div", "flow"), who = el("div"), dl = el("dl"), net = tidy(s.imp[i] - s.exp[i]);
         const limit = v => v === null ? "no limit yet" : `limit ${mw(v)} MW`;
         [["Import", s.imp[i], limit(s.impL[i])], ["Export", s.exp[i], limit(s.expL[i])], ["Net", Math.abs(net), net > 0 ? "MW import" : net < 0 ? "MW export" : "MW"]].forEach(([name, v, under]) => {
           const d = el("div"); d.append(el("dt", "", name), el("dd", "num", mw(v)), el("dd", "", under)); dl.append(d);
