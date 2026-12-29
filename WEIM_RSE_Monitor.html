@@ -1046,11 +1046,11 @@
             const x = latest(f, l, COLS, m.per), row = body[k * 2 + di] ||= [["l", tie], ["l", dir]];
             row.push(["edge time", x ? x.time : ""], ["strong", x ? mw(x.actual) : ""], ["", x ? mw(x.limit) : ""], [x && x.room < 0 ? "neg" : "", x ? mw(x.room) : ""]);
           });
-          if (view === "ties" && markets[m.name]) charts[k * 2 + mi] = drawChart(name, s, m, W, used);
+          if (view === "ties" && markets[m.name]) charts[k * 2 + mi] = { name, s, m };
         });
         // Combined: sum of the ties per interval, left blank if either tie is missing so a total is never understated.
         const sum = key => series[0][key].map((_, i) => series.some(s => s[key][i] === null) ? null : tidy(series.reduce((t, s) => t + s[key][i], 0)));
-        if (view === "combined" && markets[m.name]) charts[mi] = drawChart(TIES.map(([t]) => t).join(" + "), { per: m.per, imp: sum("imp"), exp: sum("exp"), impL: sum("impL"), expL: sum("expL") }, m, W, used);
+        if (view === "combined" && markets[m.name]) charts[mi] = { name: TIES.map(([t]) => t).join(" + "), m, s: { per: m.per, imp: sum("imp"), exp: sum("exp"), impL: sum("impL"), expL: sum("expL") } };
         const out = [];
         for (let i = 0; i < COLS.length * m.per; i++) {
           const v = series.flatMap(s => [s.impL[i], s.expL[i], s.imp[i], s.exp[i]]);
@@ -1058,7 +1058,9 @@
         }
         plainTable($(m.table), ["Time (PT)", ...TIES.flatMap(([t]) => [t + " import limit", "export limit", "import actual", "export actual"])], out, 1);
       });
-      box.append(...charts.filter(Boolean));
+      // RTD and RTPD charts of the same tie share one MW scale, so equal heights mean equal MW.
+      const max = (name, keys) => Math.max(0, ...charts.filter(c => c && c.name === name).flatMap(c => keys.flatMap(k => c.s[k])).filter(v => v !== null));
+      box.append(...charts.filter(Boolean).map(c => drawChart(c.name, c.s, c.m, W, used, max(c.name, ["imp", "impL"]), max(c.name, ["exp", "expL"]))));
       renderLatest(body);
     }
 
@@ -1076,7 +1078,7 @@
       t.append(tb);
     }
 
-    function drawChart(name, s, m, W, used) {
+    function drawChart(name, s, m, W, used, up, down) { // up, down: highest import and export to fit
       const wrap = el("div", "chart"), title = el("h3", "", name); title.append(el("span", "", `${m.name}, ${m.len}`)); wrap.append(title);
       if (![s.imp, s.exp, s.impL, s.expL].some(a => a.some(v => v !== null))) {
         wrap.append(el("p", "muted", `No tie data published for ${rolling() ? "these hours" : "this day"}` + (live() ? " yet." : "."))); return wrap;
@@ -1084,8 +1086,6 @@
       W = Math.max(280, W);
       const small = W < 560, H = 300, L = 42, T = 20, B = 26, room = small ? 138 : 204;
       const R = used < 1 ? Math.max(22, (room - (W - L) * (1 - used)) / used) : room;
-      const max = a => Math.max(0, ...a.filter(v => v !== null));
-      const up = max([...s.imp, ...s.impL]), down = max([...s.exp, ...s.expL]);
       const step = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find(x => (up + down) / x <= 7) || 2000;
       const hi = Math.max(1, Math.ceil(up / step)) * step, lo = Math.max(1, Math.ceil(down / step)) * step;
       const per = s.per, n = COLS.length * per, bw = (W - L - R) / n, x = i => L + i * bw, y = v => T + (hi - v) / (hi + lo) * (H - T - B);
