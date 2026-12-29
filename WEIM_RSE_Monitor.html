@@ -1093,7 +1093,7 @@
       if (!wrap.parentElement.open) { delete placed[m.name]; return; } // built when opened
       const series = tieSeries(rows(m.flow), rows(m.limit), COLS, m.per), per = m.per, has = COLS.map((_, h) => series.some(s => [s.imp, s.exp, s.impL, s.expL].some(a => a.slice(h * per, (h + 1) * per).some(v => v !== null))));
       const first = has.indexOf(true), last = Math.max(has.lastIndexOf(true), COLS.findIndex((_, i) => isNow(i))), count = first < 0 ? 0 : (last - first + 1) * per, from = first * per;
-      const was = placed[m.name], follow = !was || was.pick !== pick || Math.abs(wrap.scrollLeft - was.left) < 3;
+      const was = placed[m.name], follow = !was || was.pick !== pick || Math.abs(wrap.scrollLeft - was.left) < 3 || Math.abs(wrap.clientWidth - was.width) > 30; // a resized window is centered again
       t.replaceChildren();
       if (!count) { t.append(el("caption", "muted", "No values published" + (live() ? " yet." : "."))); return; }
       const start = i => COLS[Math.floor((from + i) / per)].t + i % per * HOUR / per, now = Date.now();
@@ -1116,31 +1116,29 @@
       if (follow) following.add(m.name);
     }
 
-    // Scroll the open tables so the current interval sits at the same place in both, with the newest values in view.
+    // Scroll the open tables so the current interval is in the middle of the screen in both.
     // Past days open at the start. A table that has been scrolled away is left where it is.
     function alignIntervals() {
       const tables = MARKETS.filter(m => following.has(m.name)).map(m => {
         const t = $(m.table), cells = [...t.rows[1].cells], n = cells.findIndex(c => c.classList.contains("now"));
-        const newest = cells.findLastIndex((c, i) => i && [...t.tBodies[0].rows].some(row => row.cells[i]?.textContent));
-        const right = i => cells[i].getBoundingClientRect().right - t.getBoundingClientRect().left;
-        return { m, t, n, wrap: t.parentElement, label: () => cells[0].offsetWidth, now: () => right(n), ahead: () => Math.max(0, right(newest) - right(n)) };
+        const middle = c => c.getBoundingClientRect().left + c.offsetWidth / 2 - t.getBoundingClientRect().left;
+        return { m, t, n, wrap: t.parentElement, label: cells[0].offsetWidth, now: () => middle(cells[n]), half: () => cells[n].offsetWidth / 2 };
       });
       if (!tables.length) return;
       const place = (x, left) => {
-        x.t.nextElementSibling.style.width = Math.max(0, left + x.wrap.clientWidth - x.t.offsetWidth) + "px"; // blank space, so the table can scroll far enough
+        x.t.nextElementSibling.style.width = Math.max(0, left + x.wrap.clientWidth + 40 - x.t.offsetWidth) + "px"; // blank space, so the table can scroll far enough, with 40px to spare if the page scrollbar comes or goes
         x.wrap.scrollLeft = left;
-        placed[x.m.name] = { pick, left: x.wrap.scrollLeft };
+        placed[x.m.name] = { pick, left: x.wrap.scrollLeft, width: x.wrap.clientWidth };
       };
       tables.forEach(x => x.t.style.removeProperty("--col"));
       if (tables.some(x => x.n < 0)) return tables.forEach(x => place(x, 0));
-      const spot = () => Math.min(...tables.map(x => x.now()), Math.max(...tables.map(x => x.label())) + Math.max(100, tables[0].wrap.clientWidth - tables[0].label() - Math.max(...tables.map(x => x.ahead())) - 20));
       // Early in the day RTPD has few columns: widen them, up to three RTD columns each, so RTD need not hide its own.
-      const [a, b] = tables;
-      if (b && b.now() < a.now()) {
-        const target = Math.min(a.now(), a.wrap.clientWidth - 200), one = (a.now() - a.label()) / a.n;
-        if (b.now() < target) b.t.style.setProperty("--col", Math.min(3 * one, (target - b.label()) / b.n) + "px");
+      const [a, b] = tables, center = Math.max(a.wrap.clientWidth / 2, ...tables.map(x => x.label + x.half()));
+      if (b && b.now() < Math.min(a.now(), center)) {
+        const one = (a.now() - a.label) / (a.n - .5);
+        b.t.style.setProperty("--col", Math.min(3 * one, (Math.min(a.now(), center) - b.label) / (b.n - .5)) + "px");
       }
-      const at = spot();
+      const at = Math.min(center, ...tables.map(x => x.now())); // just after midnight there is not yet enough to fill the left half
       tables.forEach(x => place(x, x.now() - at));
     }
     const showIntervals = () => { MARKETS.forEach(renderIntervals); alignIntervals(); };
